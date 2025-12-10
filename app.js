@@ -8,6 +8,8 @@ const todoRoutes = require('./routes/todoRoutes');
 const authRoutes = require('./routes/authRoutes');
 const { swaggerUi, swaggerSpec } = require('./swagger');
 const logger = require('./middleware/logger');
+const { graphqlHTTP } = require('express-graphql');
+const schema = require('./graphql/schema');
 
 // === ИНИЦИАЛИЗАЦИЯ SENTRY ===
 Sentry.init({
@@ -39,6 +41,11 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/todos', todoRoutes);
+
+app.use('/graphql', graphqlHTTP({
+  schema,
+  graphiql: true // включаем веб-интерфейс
+}));
 
 // === ТЕСТОВЫЙ РОУТ ===
 app.get('/error-test', (req, res) => {
